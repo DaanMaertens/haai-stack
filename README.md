@@ -37,7 +37,7 @@ Planned work, in order. Each item links to the ADR with its design; [docs/adr/RO
    Secrets in tool output, such as tokens printed by a command, are redacted before the agent sees them. v0 only blocks reads of credential files.
 6. **OS sandbox for agent commands**: *idea*.
    Agent shell commands run in a sandbox (for example bubblewrap on Linux), so writes outside the worktree fail at the kernel rather than depending on v0's best-effort command parsing.
-7. **Self-update and releases**: *designed*, [ADR-0001](docs/adr/0001-harness-design-and-goals.md).
+7. **Self-update and releases**: *idea*.
    Compiled bundles built in CI for each platform and published as GitHub Releases. The CLI verifies and installs them, keeps the previous version for rollback, and can be repointed to another Update source through `haai human`.
 8. **More agent hosts and macOS**: *idea*.
    An instruction block in AGENTS.md for agent hosts without hooks, such as Codex and OpenCode, and support for macOS alongside Linux.
