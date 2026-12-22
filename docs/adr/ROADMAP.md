@@ -8,15 +8,17 @@ What haai-stack plans to build next, in order. Each item has a status (*idea*, *
 2. **Coordination daemon, Test queue and Worktree locks**: *designed*, [ADR-0002](0002-coordination-daemon.md), [ADR-0003](0003-test-queue-priority.md), [ADR-0005](0005-privileged-commands.md).
    One on-demand daemon per machine becomes the only writer to Session state, which ends v0's direct writes. It runs tests through one machine-wide queue in priority tiers, and it holds Worktree locks that are freed when their holder dies. `haai human` arrives here too, because moving a job to the front of the queue is a Privileged command.
 3. **Orchestrator CLI**: *idea*.
-   Drives headless Claude Code sessions in loops, worktrees or pipelines, one Worktree lock each. Sessions it launches get the Orchestrator role, so they can queue Preship runs.
-4. **Context-wear canary**: *designed*, [ADR-0006](0006-context-wear-canary.md).
+   Drives headless Claude Code sessions in loops, worktrees or pipelines, one Worktree lock each. Sessions it launches get the Orchestrator role, so they can queue Preship runs. Open questions: whether skills and haai's own hooks still load under `claude -p --bare` ([#11](https://github.com/DaanMaertens/haai-stack/issues/11)); what a run record keyed to issues holds and where it lives; how a pause waiting on a human survives an orchestrator restart; which observability format to use (stream-json log, OTel or hooks over HTTP). Background: [orchestrator-clis.md](../research/orchestrator-clis.md), [claude-code-surface.md](../research/claude-code-surface.md).
+4. **Tracker commands**: *idea*.
+   The deterministic ticket and map steps in the skills (finding the frontier, claiming, resolving, wiring edges between tickets) become `haai` commands over GitHub Issues, so agents stop doing them in prose. Open questions: build these commands or adopt a store such as beads or Backlog.md, and whether to fork the skills to call `haai` or point `docs/agents/issue-tracker.md` at it, so `npx skills update` keeps working. Background: [mechanical-steps.md](../research/mechanical-steps.md), [tool-clis.md](../research/tool-clis.md), [pstack-cli.md](../research/pstack-cli.md).
+5. **Context-wear canary**: *designed*, [ADR-0006](0006-context-wear-canary.md).
    An agent's work gets worse as its context fills, and nothing in the session warns it. The Harness will plant small facts, rules and running values in the context, then probe them at context-fill milestones, or earlier when commands keep getting blocked or tests keep failing. Probe questions test non-literal recall, state tracking and whether the agent still follows a planted rule, and the CLI grades every answer exactly. A first failure warns the agent. Failures in a row require handoff notes and a fresh session, and a fill cap forces a handoff anyway. Results are logged next to session outcomes, so we can check later that the canary predicts bad work.
-5. **Secret redaction**: *idea*.
+6. **Secret redaction**: *idea*.
    Secrets in tool output, such as tokens printed by a command, are redacted before the agent sees them. v0 only blocks reads of credential files.
-6. **OS sandbox for agent commands**: *idea*.
+7. **OS sandbox for agent commands**: *idea*.
    Agent shell commands run in a sandbox (for example bubblewrap on Linux), so writes outside the worktree fail at the kernel rather than depending on v0's best-effort command parsing.
-7. **Self-update and releases**: *idea*.
-   Compiled bundles built in CI for each platform and published as GitHub Releases. The CLI verifies and installs them, keeps the previous version for rollback, and can be repointed to another Update source through `haai human`.
-8. **More agent hosts and macOS**: *idea*.
+8. **Self-update and releases**: *idea*.
+   Compiled bundles built in CI for each platform and published as GitHub Releases. The CLI verifies and installs them, keeps the previous version for rollback, and can be repointed to another Update source through `haai human`. Before a public release, settle the auth question: shelling out to a user's own subscription-logged-in `claude` is fine for personal use, but unclear once haai is distributed ([claude-auth-terms.md](../research/claude-auth-terms.md)).
+9. **More agent hosts and macOS**: *idea*.
    An instruction block in AGENTS.md for agent hosts without hooks, such as Codex and OpenCode, and support for macOS alongside Linux.
 <!-- roadmap:end -->
