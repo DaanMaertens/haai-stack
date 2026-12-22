@@ -55,3 +55,15 @@ _Avoid_: Admin session, lead agent
 **Coordination daemon**:
 The single on-demand background process per machine that runs the Test queue, holds Worktree locks and is the only writer to Session state.
 _Avoid_: Server, broker
+
+**Context wear**:
+The drop in an agent's work quality as its context window fills during a session.
+_Avoid_: Context rot, context fatigue
+
+**Canary probe**:
+A small batch of exactly graded questions about Plants that the Harness injects into a session to detect Context wear.
+_Avoid_: Canary test, health check
+
+**Plant**:
+A fact, rule or running value the Harness puts into an agent's context so a later Canary probe can ask about it.
+_Avoid_: Needle, seed

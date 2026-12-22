@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // empty' | grep -q 'docs/adr/ROADMAP\\.md$' && \"$CLAUDE_PROJECT_DIR\"/scripts/sync-roadmap.sh || true"
+          }
+        ]
+      }
+    ]
+  }
+}
