@@ -29,7 +29,7 @@ What the Harness records for an agent session outside the agent's context: work 
 _Avoid_: Memory, context
 
 **Worktree lock**:
-The Harness's claim that a git worktree belongs to exactly one orchestrated agent.
+The Harness's claim that a git worktree belongs to exactly one orchestrated agent, kept alive by the holder's PID and heartbeat.
 _Avoid_: Lease, reservation
 
 **Test queue**:
@@ -41,5 +41,17 @@ The GitHub repository, and optionally a git ref, that the Harness updates itself
 _Avoid_: Upstream, channel
 
 **Privileged command**:
-A Harness command that loosens guardrails or changes the Update source, and that only a human at an interactive terminal can run.
+A `haai human` command, such as loosening guardrails or changing the Update source, that only a human at an interactive terminal can run.
 _Avoid_: Admin command, sudo
+
+**Preship run**:
+A top-priority Test queue job for tests that gate shipping finished work, such as a deployment validation.
+_Avoid_: Gate run, validation run, dry-run
+
+**Orchestrator role**:
+The permission, held by a session the Orchestrator CLI launched or granted by a human, to queue Preship runs.
+_Avoid_: Admin session, lead agent
+
+**Coordination daemon**:
+The single on-demand background process per machine that runs the Test queue, holds Worktree locks and is the only writer to Session state.
+_Avoid_: Server, broker

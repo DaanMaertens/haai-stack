@@ -26,5 +26,6 @@ haai-stack is a **Harness**: one Julia CLI (working name `haai`) that does both 
 ## Consequences
 
 - **Julia is a known risk.** Hooks run on every tool call, so startup latency counts. Trimmed compilation (`juliac --trim`) is experimental, and bundles are large. We start with Julia all-in and add a thin hook shim if latency or bundle size becomes a problem.
+- **Compilation is deferred.** We choose between PackageCompiler and `juliac --trim` after the first version is built.
 - **Updates swap a directory, not a file.** Releases need one CI runner per platform, because Julia can't cross-compile.
 - **Human presence is proved by the TTY, not the output mode.** `--human` makes output readable. It doesn't grant privilege.
