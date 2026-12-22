@@ -23,3 +23,23 @@ _Avoid_: Helper script, skill tool
 **Orchestrator CLI**:
 A command-line program that drives headless agent host sessions in loops, worktrees or pipelines from outside the session.
 _Avoid_: Runner, agent loop
+
+**Session state**:
+What the Harness records for an agent session outside the agent's context: work progress, handoff notes, test-run results and Worktree locks.
+_Avoid_: Memory, context
+
+**Worktree lock**:
+The Harness's claim that a git worktree belongs to exactly one orchestrated agent.
+_Avoid_: Lease, reservation
+
+**Test queue**:
+The single machine-wide queue through which the Harness runs test jobs in parallel, ordered by priority rules.
+_Avoid_: Test runner, job pool
+
+**Update source**:
+The GitHub repository, and optionally a git ref, that the Harness updates itself from.
+_Avoid_: Upstream, channel
+
+**Privileged command**:
+A Harness command that loosens guardrails or changes the Update source, and that only a human at an interactive terminal can run.
+_Avoid_: Admin command, sudo
