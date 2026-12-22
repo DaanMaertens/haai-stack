@@ -28,6 +28,10 @@ _Avoid_: Runner, agent loop
 What the Harness records for an agent session outside the agent's context: work progress, handoff notes, test-run results and Worktree locks.
 _Avoid_: Memory, context
 
+**Handoff note**:
+The note an agent session leaves for the next session on the same worktree and branch: what was done, what's left and what to watch out for.
+_Avoid_: Summary, memory
+
 **Worktree lock**:
 The Harness's claim that a git worktree belongs to exactly one orchestrated agent, kept alive by the holder's PID and heartbeat.
 _Avoid_: Lease, reservation
