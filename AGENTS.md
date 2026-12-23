@@ -26,7 +26,7 @@ The pr and issue skills are our own and stay out of `skills-lock.json`, so `npx 
 
 ## Julia code
 
-I write the Julia in `src/` myself, to learn the language.
+I write the Julia in `src/` myself, to learn and become an expert in the language.
 
 - Task start: hint which file or module to work in and what the code must do. Leave out code, signatures and types. Write code only when I ask for it.
 - Tests: write the failing tests first, unless I say I'll write them.
