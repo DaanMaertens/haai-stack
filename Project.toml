@@ -1,0 +1,7 @@
+name = "Haai"
+uuid = "5e06fb0a-b5bf-4b1a-ac4e-c95b9577ca01"
+version = "0.0.1"
+authors = ["Daan Maertens"]
+
+[compat]
+julia = "1.12"

@@ -1,0 +1,14 @@
+# This file is machine-generated - editing it directly is not advised
+
+julia_version = "1.13.5"
+manifest_format = "2.1"
+project_hash = "54be181e7072b6109d863337f9ffe0fac8429fe2"
+
+[[deps.Haai]]
+path = "."
+uuid = "5e06fb0a-b5bf-4b1a-ac4e-c95b9577ca01"
+version = "0.0.1"
+
+[registries.General]
+url = "https://github.com/JuliaRegistries/General.git"
+uuid = "23338594-aafe-5451-b93e-139f81909106"
