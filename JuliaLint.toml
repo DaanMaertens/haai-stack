@@ -1,0 +1,4 @@
+config-version = 1
+
+# JETLS reports diagnostics for this repo, so the Julia extension's linter skips every file.
+exclude = ["**/*.jl"]
