@@ -1,0 +1,2 @@
+# Format with JuliaFormatter (`jlfmt` on PATH), which reads `.JuliaFormatter.toml`.
+formatter = "JuliaFormatter"
