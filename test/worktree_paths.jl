@@ -19,44 +19,24 @@ function worktree_fixture(f)
 end
 
 @testset "isinworktree" begin
-    @testset "an existing file inside the root is inside" begin
+    @testset "a path in the root, existing or not yet, is inside" begin
         worktree_fixture() do root, _
+            @test Haai.isinworktree(root, root)
             @test Haai.isinworktree(joinpath(root, "src", "main.jl"), root)
-        end
-    end
-
-    @testset "a new file in directories that don't exist yet is inside" begin
-        worktree_fixture() do root, _
             @test Haai.isinworktree(joinpath(root, "new", "deeper", "file.jl"), root)
         end
     end
 
-    @testset "the root itself is inside" begin
-        worktree_fixture() do root, _
-            @test Haai.isinworktree(root, root)
-        end
-    end
-
-    @testset "a path elsewhere on disk is outside" begin
+    @testset "a path elsewhere is outside, even when its name starts with the root's" begin
         worktree_fixture() do root, outside
             @test !Haai.isinworktree(joinpath(outside, "file.txt"), root)
-        end
-    end
-
-    @testset "a sibling whose name starts with the root's name is outside" begin
-        worktree_fixture() do root, _
             @test !Haai.isinworktree(root * "-evil/file.txt", root)
         end
     end
 
-    @testset "`..` that climbs out of the root is outside" begin
+    @testset "`..` is applied before the path is judged" begin
         worktree_fixture() do root, _
             @test !Haai.isinworktree(joinpath(root, "src", "..", "..", "outside", "x"), root)
-        end
-    end
-
-    @testset "`..` that stays within the root is inside" begin
-        worktree_fixture() do root, _
             @test Haai.isinworktree(joinpath(root, "src", "..", "README.md"), root)
         end
     end
@@ -75,10 +55,18 @@ end
         end
     end
 
-    @testset "a write through a symlinked directory that leaves the root is outside" begin
+    @testset "a symlink pointing out of the root leads outside" begin
         worktree_fixture() do root, outside
             symlink(outside, joinpath(root, "escape"))
             @test !Haai.isinworktree(joinpath(root, "escape", "file.txt"), root)
+
+            target = joinpath(outside, "secret.txt")
+            touch(target)
+            symlink(target, joinpath(root, "innocent.txt"))
+            @test !Haai.isinworktree(joinpath(root, "innocent.txt"), root)
+
+            symlink(joinpath(outside, "later.txt"), joinpath(root, "dangling.txt"))
+            @test !Haai.isinworktree(joinpath(root, "dangling.txt"), root)
         end
     end
 
@@ -90,52 +78,48 @@ end
         end
     end
 
-    @testset "a symlinked file pointing out of the root is outside" begin
-        worktree_fixture() do root, outside
-            target = joinpath(outside, "secret.txt")
-            touch(target)
-            symlink(target, joinpath(root, "innocent.txt"))
-            @test !Haai.isinworktree(joinpath(root, "innocent.txt"), root)
-        end
-    end
-
-    @testset "a symlink pointing at a file that doesn't exist yet outside the root is outside" begin
-        worktree_fixture() do root, outside
-            symlink(joinpath(outside, "later.txt"), joinpath(root, "dangling.txt"))
-            @test !Haai.isinworktree(joinpath(root, "dangling.txt"), root)
-        end
-    end
-
     @testset "`..` after a directory that doesn't exist yet climbs out" begin
-        worktree_fixture() do root, _
+        worktree_fixture() do root, outside
             # Write creates `new/`, but the path is normalised first, so this lands in outside/.
             path = joinpath(root, "new", "..", "..", "outside", "x")
             @test !Haai.isinworktree(path, root)
+            # The `..` brings back `escape`, which must still be followed.
+            symlink(outside, joinpath(root, "escape"))
+            @test !Haai.isinworktree(joinpath(root, "new", "..", "escape", "x"), root)
         end
     end
 
-    @testset "a dangling symlink's relative target is read from the link's directory" begin
+    @testset "a relative symlink target is read from the link's directory" begin
         worktree_fixture() do root, _
             symlink(joinpath("..", "outside", "later.txt"), joinpath(root, "escape.txt"))
             # From src/, the same target would wrongly point inside the root.
             cd(joinpath(root, "src")) do
                 @test !Haai.isinworktree(joinpath(root, "escape.txt"), root)
             end
+
+            symlink("later.txt", joinpath(root, "pending.txt"))
+            @test Haai.isinworktree(joinpath(root, "pending.txt"), root)
         end
     end
 
-    @testset "a chain of dangling symlinks is followed to its end" begin
+    @testset "symlinks in a symlink's target are followed too" begin
         worktree_fixture() do root, outside
             symlink(joinpath(outside, "x"), joinpath(root, "second"))
             symlink(joinpath(root, "second"), joinpath(root, "first"))
             @test !Haai.isinworktree(joinpath(root, "first"), root)
+
+            # `b` sits in the middle of the target, not at its end.
+            symlink(outside, joinpath(root, "b"))
+            symlink(joinpath("b", "file"), joinpath(root, "a"))
+            @test !Haai.isinworktree(joinpath(root, "a"), root)
         end
     end
 
-    @testset "a dangling symlink with a relative target inside the root is inside" begin
+    @testset "a symlink loop throws instead of hanging" begin
         worktree_fixture() do root, _
-            symlink("later.txt", joinpath(root, "pending.txt"))
-            @test Haai.isinworktree(joinpath(root, "pending.txt"), root)
+            symlink(joinpath(root, "y"), joinpath(root, "x"))
+            symlink(joinpath(root, "x"), joinpath(root, "y"))
+            @test_throws Haai.TooManySymlinksError Haai.isinworktree(joinpath(root, "x"), root)
         end
     end
 
