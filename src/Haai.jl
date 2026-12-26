@@ -1,8 +1,12 @@
 module Haai
 
-    # using
+# using
+using JSON, StructUtils
 
-    # includes
-    include("path_checks.jl")
+# includes
+include("gitwrapper.jl")
+include("exceptions.jl")
+include("path_checks.jl")
+include("hooks_hook.jl")
 
 end

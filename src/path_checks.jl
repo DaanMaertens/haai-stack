@@ -10,14 +10,14 @@ function isinworktree(path::AbstractString, root::AbstractString)::Bool
     abs_path = joinpath(resolved_root, path)
 
     path_parts = splitpath(abs_path)
-    
+
     hopcount = 0
     current_path = resolved_root
     while !isempty(path_parts)
-        path_to_check = joinpath(current_path,popfirst!(path_parts))
+        path_to_check = joinpath(current_path, popfirst!(path_parts))
         if islink(path_to_check)
-            hopcount +=1
-            prepend!(path_parts,splitpath(readlink(path_to_check)))
+            hopcount += 1
+            prepend!(path_parts, splitpath(readlink(path_to_check)))
         else
             current_path = normpath(path_to_check)
         end
@@ -36,22 +36,10 @@ The same limit on symlinks followed for one path as the Linux kernel, so loops e
 const MAX_SYMLINK_HOPS = 40
 
 """
-Thrown when a path leads through more than `MAX_SYMLINK_HOPS` symlinks, which usually means a
-symlink loop.
-"""
-struct TooManySymlinksError <: Exception
-    path::String
-end
-
-function Base.showerror(io::IO, e::TooManySymlinksError)
-    return print(io, "more than $MAX_SYMLINK_HOPS symlinks followed from ", e.path)
-end
-
-"""
 Return whether `path` is `root` or lies below it, comparing whole path parts. Both paths must
 already be absolute and fully resolved.
 """
-function containspath(path::AbstractString, root::AbstractString)::Bool    
+function containspath(path::AbstractString, root::AbstractString)::Bool
     path_parts = splitpath(path)
     root_parts = splitpath(root)
     if length(path_parts) < length(root_parts)

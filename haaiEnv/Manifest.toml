@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "2720906c1e927d59460ccf6ec18676c4cc61fb8c"
+project_hash = "a9b544f8120fad87e146f7dc374883100d567759"
 
 [[deps.ArgTools]]
 uuid = "0dad84c5-d112-42e6-8d28-ef12dabb789f"
@@ -116,6 +116,7 @@ uuid = "c27321d9-0574-5035-807b-f59d2c89b15c"
 version = "1.5.0"
 
 [[deps.Haai]]
+deps = ["JSON", "StructUtils"]
 path = ".."
 uuid = "5e06fb0a-b5bf-4b1a-ac4e-c95b9577ca01"
 version = "0.0.1"
