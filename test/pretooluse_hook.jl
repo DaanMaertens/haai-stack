@@ -58,6 +58,8 @@ end
             @test result.code == 2
             @test occursin(path, result.message)
             @test occursin(repo, result.message)
+            # The path stands on its own, not glued to the next word.
+            @test occursin(Regex("\\Q$path\\E\\b"), result.message)
         end
     end
 
@@ -92,6 +94,53 @@ end
                 write_json(joinpath(repo, "README.md")), joinpath(repo, "src")
             )
             @test result.code == 0
+        end
+    end
+
+    @testset "a relative path is resolved against the working directory" begin
+        git_fixture() do repo, _, outside
+            src = joinpath(repo, "src")
+            symlink(outside, joinpath(src, "link"))
+            @test run_hook(write_json("../README.md"), src).code == 0
+            @test run_hook(write_json("../../outside/a"), src).code == 2
+            @test run_hook(write_json("link/a"), src).code == 2
+        end
+    end
+
+    @testset "a write with more than one path field is blocked, naming the fields" begin
+        git_fixture() do repo, _, outside
+            inside_path = joinpath(repo, "a")
+            outside_path = joinpath(outside, "a")
+            for tool in ("Write", "Edit", "NotebookEdit"),
+                (file, notebook) in
+                ((inside_path, outside_path), (outside_path, inside_path)),
+                fields in (
+                    """{"file_path": "$file", "notebook_path": "$notebook"}""",
+                    """{"notebook_path": "$notebook", "file_path": "$file"}""",
+                )
+
+                result = run_hook(hook_json(tool, fields), repo)
+                @test result.code == 2
+                @test occursin("file_path", result.message)
+                @test occursin("notebook_path", result.message)
+            end
+        end
+    end
+
+    @testset "a call without a tool name or input is blocked, naming what is missing" begin
+        git_fixture() do repo, _, _
+            start = """{"session_id": "abc123", "hook_event_name": "PreToolUse\""""
+            for (rest, missing_tags, present_tags) in [
+                (""", "tool_input": {}}""", ["tool_name"], ["tool_input"]),
+                (""", "tool_name": "Write"}""", ["tool_input"], ["tool_name"]),
+                (""", "tool_name": "Bash"}""", ["tool_input"], ["tool_name"]),
+                ("}", ["tool_name", "tool_input"], String[]),
+            ]
+                result = run_hook(start * rest, repo)
+                @test result.code == 2
+                @test all(tag -> occursin(tag, result.message), missing_tags)
+                @test !any(tag -> occursin(tag, result.message), present_tags)
+            end
         end
     end
 

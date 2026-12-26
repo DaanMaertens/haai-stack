@@ -7,6 +7,7 @@ using JSON, StructUtils
 include("gitwrapper.jl")
 include("exceptions.jl")
 include("path_checks.jl")
-include("hooks_hook.jl")
+include("hookcalls.jl")
+include("pretooluse.jl")
 
 end
